@@ -15,7 +15,8 @@ namespace ale {
     LUNARORBITER,
     RADTAN,
     KPLOSHADOWCAM,
-    CASSIS
+    CASSIS,
+    JUNOCAM
   };
 }
 

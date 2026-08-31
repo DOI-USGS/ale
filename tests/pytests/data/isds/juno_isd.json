@@ -315,8 +315,8 @@
     "focal_length": 10.95637
   },
   "detector_center": {
-    "line": 600.0,
-    "sample": 814.21
+    "line": 315.98,
+    "sample": 813.71
   },
   "focal2pixel_lines": [
     0.0,
@@ -329,11 +329,11 @@
     0.0
   ],
   "optical_distortion": {
-    "radial": {
+    "junocam": {
       "coefficients": [
         0.0,
-        0.0,
-        0.0
+        -0.0010888277840698927,
+        9.131389339768617e-06
       ]
     }
   },

@@ -371,6 +371,8 @@ DistortionType getDistortionModel(json isd) {
     return DistortionType::KPLOSHADOWCAM;
   } else if (distortion.compare("cassis") == 0) {
     return DistortionType::CASSIS;
+  } else if (distortion.compare("junocam") == 0) {
+    return DistortionType::JUNOCAM;
   }
 
   throw std::runtime_error("Unsupported distortion model: " + distortion);
@@ -580,6 +582,18 @@ std::vector<double> getDistortionCoeffs(json isd) {
       } catch (...) {
         throw std::runtime_error(
             "Could not parse the cassis distortion model coefficients.");
+      }
+    } break;
+    case DistortionType::JUNOCAM: {
+      try {
+        coefficients = isd.at("optical_distortion")
+                          .at("junocam")
+                          .at("coefficients")
+                          .get<std::vector<double>>();
+        return coefficients;
+      } catch (...) {
+        throw std::runtime_error(
+            "Could not parse the junocam distortion model coefficients.");
       }
     } break;
   }
