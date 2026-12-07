@@ -38,6 +38,9 @@ release.
 ### Added
 - Adds radial coefficients OD_K (k0, k1) to Lunar Orbiter high-resolution camera. [#729](https://github.com/DOI-USGS/ale/issues/729)
 
+### Fixed
+- Use canonicalEulerAngles in Rotation math to fix deprecation warnings[#766](https://github.com/DOI-USGS/ale/pull/766)
+
 ## [2.0.0] - 2026-11-06
 
 ### Added

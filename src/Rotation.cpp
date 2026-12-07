@@ -180,7 +180,7 @@ namespace ale {
         axes[2] < 0 || axes[2] > 2) {
       throw std::invalid_argument("Invalid axis number.");
     }
-    Eigen::Vector3d angles = m_impl->quat.toRotationMatrix().eulerAngles(
+    Eigen::Vector3d angles = m_impl->quat.toRotationMatrix().canonicalEulerAngles(
           axes[0],
           axes[1],
           axes[2]);
