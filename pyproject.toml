@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77", "wheel", "swig"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ale"
+version = "2.0.0"
+description = "Abstraction Layer for Ephemerides"
+readme = "README.md"
+license = "CC0-1.0"
+license-files = ["LICENSE.md"]
+authors = [{ name = "USGS ASC Development Team" }]
+keywords = ["ephemeris", "spice", "naif", "isd", "sensor model", ]
+
+# Conda manages dependecies/py version,
+# so no `[project.dependencies]` or `requires-python = "<version>"` here.
+
+[project.urls]
+Homepage = "https://github.com/DOI-USGS/ale"
+Repository = "https://github.com/DOI-USGS/ale"
+
+[project.scripts]
+isd_generate = "ale.isd_generate:main"
+isd_to_kernel = "ale.isd_to_kernel:main"
+
+[tool.setuptools.packages.find]
+include = ["ale*"]
