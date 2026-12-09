@@ -1,18 +1,8 @@
 # coding: utf-8
 
 import os
-import sys
-from setuptools import setup, find_packages, Extension
-
-NAME = "Ale"
-VERSION = "2.0.0"
-
-# To install the library, run the following
-#
-# python setup.py install
-#
-# prerequisite: setuptools
-# http://pypi.python.org/pypi/setuptools
+from setuptools import setup, Extension
+from setuptools.command.build_py import build_py
 
 conda_path = os.environ.get("CONDA_PREFIX", None)
 if not conda_path:
@@ -28,24 +18,12 @@ ale_c_module = Extension(
     include_dirs=[os.path.join(conda_path, "include/eigen3"), "include/"]
 )
 
+class BuildPy(build_py):
+    def run(self):
+        self.run_command('build_ext')
+        super().run()
+
 setup(
-    name=NAME,
-    version=VERSION,
-    description="Abstraction Layer for Ephemerides",
-    author="USGS ASC Development Team",
-    author_email="",
-    url="",
-    keywords=[""],
-    packages=find_packages(),
-    long_description="""\
-    An Abstraction library for reading, writing and computing ephemeris data
-    """,
-    package_data={'': ['config.yml']},
-    entry_points={
-        "console_scripts": [
-            "isd_generate=ale.isd_generate:main",
-            "isd_to_kernel=ale.isd_to_kernel:main"
-        ],
-    },
     ext_modules=[ale_c_module],
+    cmdclass={'build_py': BuildPy},
 )
