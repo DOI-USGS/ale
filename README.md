@@ -103,7 +103,7 @@ After you've set up and activated your conda environment and cloned the necessar
 of a cloned fork of the repository, follow these steps:
 
 ```bash
-python setup.py build_ext install 
+python -m pip install .
 ```
 
 This will create a build directory containing the built `ale` python package under something like `build/lib.macosx-11.0-arm64-cpython-314`. 
