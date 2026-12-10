@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion
+from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion, JunoCamDistortion
 
 def test_radial_distortion():
     radial_distortion = RadialDistortion()
@@ -21,6 +21,17 @@ def test_kaguyaselene_distortion():
     assert kaguyaselene_distortion.usgscsm_distortion_model['kaguyalism']['y'] == [1,2,3,4]
     assert kaguyaselene_distortion.usgscsm_distortion_model['kaguyalism']['boresight_x'] == 0.1
     assert kaguyaselene_distortion.usgscsm_distortion_model['kaguyalism']['boresight_y'] == -0.1
+
+def test_junocam_distortion():
+    junocam_distortion = JunoCamDistortion()
+    junocam_distortion.ikid = -61500
+    junocam_distortion.naif_keywords = {'INS-61500_PIXEL_PITCH': 0.0074,
+                                        'INS-61500_DISTORTION_K1': -5.9624209455667325e-08,
+                                        'INS-61500_DISTORTION_K2': 2.7381910042256151e-14}
+    coeffs = junocam_distortion.usgscsm_distortion_model['junocam']['coefficients']
+    assert coeffs[0] == 0.0
+    assert coeffs[1] == pytest.approx(-5.9624209455667325e-08 / 0.0074**2)
+    assert coeffs[2] == pytest.approx(2.7381910042256151e-14 / 0.0074**4)
 
 @pytest.fixture()
 def cahvor_camera_dict():

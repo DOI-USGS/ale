@@ -4,36 +4,14 @@ from ale import util
 from ale.base.data_naif import NaifSpice
 from ale.base.label_isis import IsisLabel
 from ale.base.type_sensor import Framer
+from ale.base.type_distortion import JunoCamDistortion
 from ale.base.base import Driver
 from ale.base import WrongInstrumentException
 
-class JunoJunoCamIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, Driver):
+class JunoJunoCamIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, JunoCamDistortion, Driver):
     """
     Driver for reading Juno ISIS labels.
     """
-
-    @property
-    def usgscsm_distortion_model(self):
-        """
-        The JunoCam optical distortion model, matching the ISIS JunoDistortionMap:
-        the undistorted-to-distorted map is
-          distorted = undistorted * (1 + k0 + k1*r^2 + k2*r^4)
-        where r^2 is the squared radius of the undistorted focal-plane point. ISIS
-        reads INS<ikid>_DISTORTION_K0/K1/K2 (K0 defaults to 0) and scales the
-        pixel-based K1 and K2 to focal-plane units by the pixel pitch: odk1 =
-        K1/pp^2, odk2 = K2/pp^4. The emitted coefficients are in those focal-plane
-        units, so the USGSCSM JUNOCAM distortion type applies them directly.
-
-        Returns
-        -------
-        : dict
-          Dictionary containing the usgscsm distortion model
-        """
-        pp = self.naif_keywords['INS{}_PIXEL_PITCH'.format(self.ikid)]
-        k0 = self.naif_keywords.get('INS{}_DISTORTION_K0'.format(self.ikid), 0.0)
-        k1 = self.naif_keywords['INS{}_DISTORTION_K1'.format(self.ikid)]
-        k2 = self.naif_keywords['INS{}_DISTORTION_K2'.format(self.ikid)]
-        return {"junocam": {"coefficients": [k0, k1 / pp**2, k2 / pp**4]}}
 
     @property
     def detector_center_line(self):
