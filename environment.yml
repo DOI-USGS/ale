@@ -24,6 +24,6 @@ dependencies:
   - pyyaml
   - requests
   - scipy
-  - setuptools
+  - setuptools>=77
   - spiceypy>=6.0.0
   - swig
