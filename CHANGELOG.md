@@ -37,6 +37,7 @@ release.
 
 ### Added
 - Adds radial coefficients OD_K (k0, k1) to Lunar Orbiter high-resolution camera. [#729](https://github.com/DOI-USGS/ale/issues/729)
+- A `Pds4Label` mix-in for drivers of PDS4 XML labels: the PDS4 common and imaging dictionary classes (observing system, target, times, image size, exposure, filter), with the label's own namespace prefixes available for mission dictionaries.
 
 ## [2.0.0] - 2026-11-06
 
