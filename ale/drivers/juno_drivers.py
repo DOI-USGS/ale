@@ -4,14 +4,44 @@ from ale import util
 from ale.base.data_naif import NaifSpice
 from ale.base.label_isis import IsisLabel
 from ale.base.type_sensor import Framer
-from ale.base.type_distortion import NoDistortion
+from ale.base.type_distortion import JunoCamDistortion
 from ale.base.base import Driver
 from ale.base import WrongInstrumentException
 
-class JunoJunoCamIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, NoDistortion, Driver):
+class JunoJunoCamIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, JunoCamDistortion, Driver):
     """
     Driver for reading Juno ISIS labels.
     """
+
+    @property
+    def detector_center_line(self):
+        """
+        ISIS JunoCamera sets the focal-plane detector origin at the full-CCD
+        boresight (INS<ikid>_BORESIGHT_LINE) but starts each filter framelet's
+        detector lines at that filter's offset in the CCD, via
+        detMap->SetStartingDetectorLine(INS<filter>_FILTER_OFFSET). So in the
+        framelet's own line coordinates the boresight sits at
+        BORESIGHT_LINE - FILTER_OFFSET. The base driver returns BORESIGHT_LINE, so
+        subtract the per-filter offset here.
+
+        Returns
+        -------
+        : float
+          detector center line in framelet coordinates
+        """
+        filter_code = self.label['IsisCube']['BandBin']['NaifIkCode']
+        filter_offset = self.naif_keywords['INS{}_FILTER_OFFSET'.format(filter_code)]
+        # The +0.5 converts the ISIS 0.5-based detector-coordinate convention to
+        # the CSM 0-based one. The line correction is +0.5 (not -0.5 as on the
+        # sample axis below) because ISIS starts the framelet detector lines at the
+        # filter offset, which reverses the line-axis half-pixel sign.
+        return super().detector_center_line - filter_offset + 0.5
+
+    @property
+    def detector_center_sample(self):
+        # ISIS 0.5-based detector coordinates to CSM 0-based. The full-CCD
+        # boresight sample (INS<ikid>_BORESIGHT_SAMPLE) has no per-filter offset.
+        return super().detector_center_sample - 0.5
 
     @property
     def instrument_id(self):

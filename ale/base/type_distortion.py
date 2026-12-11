@@ -92,6 +92,33 @@ class CassisDistortion():
         return {"cassis": {"coefficients": coefficients}}
 
 
+class JunoCamDistortion():
+    """
+    Mix-in for the JunoCam radial distortion model, the same model ISIS uses in
+    JunoDistortionMap. The undistorted-to-distorted map is
+        distorted = undistorted * (1 + k0 + k1*r^2 + k2*r^4)
+    where r^2 is the squared radius of the undistorted focal-plane point. ISIS
+    reads INS<ikid>_DISTORTION_K0/K1/K2 (K0 defaults to 0) and scales the
+    pixel-based K1 and K2 to focal-plane units by the pixel pitch.
+    """
+
+    @property
+    def usgscsm_distortion_model(self):
+        """
+        Returns
+        -------
+        : dict
+          Dictionary with the three JunoCam distortion coefficients in
+          focal-plane units, [k0, K1/pp^2, K2/pp^4], which the USGSCSM JUNOCAM
+          distortion type applies directly.
+        """
+        pp = self.naif_keywords['INS{}_PIXEL_PITCH'.format(self.ikid)]
+        k0 = self.naif_keywords.get('INS{}_DISTORTION_K0'.format(self.ikid), 0.0)
+        k1 = self.naif_keywords['INS{}_DISTORTION_K1'.format(self.ikid)]
+        k2 = self.naif_keywords['INS{}_DISTORTION_K2'.format(self.ikid)]
+        return {"junocam": {"coefficients": [k0, k1 / pp**2, k2 / pp**4]}}
+
+
 class KaguyaSeleneDistortion():
     """
     Mix-in for sensors on the Kaguya/Selene mission. 

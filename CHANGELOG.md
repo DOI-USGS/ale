@@ -37,6 +37,7 @@ release.
 
 ### Added
 - Adds radial coefficients OD_K (k0, k1) to Lunar Orbiter high-resolution camera. [#729](https://github.com/DOI-USGS/ale/issues/729)
+- The JunoCam driver now emits the radial optical distortion that ISIS models, as a new `junocam` distortion model, and accounts for the per-filter framelet offset in the detector center. The CSM camera now agrees with the ISIS camera to about 2e-4 pixel, down from about 280 pixels. [#768](https://github.com/DOI-USGS/ale/pull/768)
 
 ## [2.0.0] - 2026-11-06
 
