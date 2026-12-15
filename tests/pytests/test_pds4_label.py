@@ -1,3 +1,6 @@
+import datetime
+from pathlib import Path
+
 import pytest
 
 from ale.base.label_pds4 import Pds4Label
@@ -104,8 +107,40 @@ def test_target_name(driver):
 
 
 def test_times(driver):
-    assert driver.utc_start_time == "2024-01-02T03:04:05.250Z"
-    assert driver.utc_stop_time == "2024-01-02T03:04:06.750Z"
+    utc = datetime.timezone.utc
+    assert driver.utc_start_time == datetime.datetime(2024, 1, 2, 3, 4, 5, 250000, tzinfo=utc)
+    assert driver.utc_stop_time == datetime.datetime(2024, 1, 2, 3, 4, 6, 750000, tzinfo=utc)
+
+
+def test_invalid_time(tmp_path):
+    path = tmp_path / "label.xml"
+    path.write_text(LABEL.format(exposure="12.5", exposure_unit="ms").replace(
+        "2024-01-02T03:04:05.250Z", "not a time"))
+    with pytest.raises(ValueError, match="invalid UTC time 'not a time'"):
+        Pds4Driver(str(path)).utc_start_time
+
+
+@pytest.mark.parametrize("as_label", [
+    lambda text, path: text,
+    lambda text, path: text.encode("utf-8"),
+    lambda text, path: Path(path),
+], ids=["str", "bytes", "Path"])
+def test_label_sources(tmp_path, as_label):
+    path = write_label(tmp_path)
+    with open(path) as label_file:
+        text = label_file.read()
+    driver = Pds4Driver(as_label(text, path))
+    assert driver.instrument_id == "TESTCAM"
+    assert driver.namespaces["msn"] == "http://example.org/pds4/mission/v1"
+    assert driver.image_lines == 200
+
+
+def test_label_text_errors_do_not_echo_the_label():
+    text = LABEL.format(exposure="12.5", exposure_unit="ms")
+    with pytest.raises(ValueError, match="^The PDS4 label text has no .*not_there$"):
+        Pds4Driver(text)._find_text(".//pds:not_there")
+    with pytest.raises(ValueError, match="^The PDS4 label text is not a valid PDS4 label$"):
+        Pds4Driver("<Product_Observational>").label
 
 
 def test_image_size(driver):

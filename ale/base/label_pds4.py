@@ -1,5 +1,7 @@
 from xml.etree import ElementTree
 
+from dateutil import parser
+
 
 class Pds4Label():
     """
@@ -16,6 +18,9 @@ class Pds4Label():
         """
         The parsed PDS4 label.
 
+        ``self._file`` is either the path of the label or the label itself,
+        as a ``str`` or ``bytes`` of XML.
+
         Returns
         -------
         : xml.etree.ElementTree.Element
@@ -24,17 +29,11 @@ class Pds4Label():
         Raises
         ------
         ValueError
-          Raised when the file is not a valid XML label.
+          Raised when the label is not valid XML.
         """
         # Not cached in _label: Driver keeps the pre-parsed PVL label there.
         if not hasattr(self, "_pds4_label"):
-            try:
-                # Parse the bytes, so that the label's XML declaration sets
-                # the encoding.
-                with open(self._file, "rb") as label_file:
-                    self._pds4_label = ElementTree.fromstring(label_file.read())
-            except Exception as e:
-                raise ValueError("{} is not a valid PDS4 label".format(self._file)) from e
+            self._parse_pds4_label()
         return self._pds4_label
 
     @property
@@ -51,16 +50,59 @@ class Pds4Label():
           Prefix to namespace URI
         """
         if not hasattr(self, "_namespaces"):
-            self.label  # raises for a file that is not a valid label
+            self._parse_pds4_label()
+        return self._namespaces
+
+    def _label_is_text(self):
+        """
+        Whether ``self._file`` is the XML of the label rather than its path.
+        """
+        if isinstance(self._file, bytes):
+            return True
+        return isinstance(self._file, str) and self._file.lstrip().startswith("<")
+
+    def _parse_pds4_label(self):
+        """
+        Parse the label into ``_pds4_label`` and its namespace declarations
+        into ``_namespaces``.
+        """
+        source = self._label_source()
+        try:
+            if self._label_is_text():
+                data = self._file
+            else:
+                # Read bytes, so that the label's XML declaration sets the
+                # encoding.
+                with open(self._file, "rb") as label_file:
+                    data = label_file.read()
             # ElementTree keeps no namespace declarations on the parsed
             # elements: collect them while parsing, in document order.
+            xml_parser = ElementTree.XMLPullParser(events=("start", "start-ns"))
+            xml_parser.feed(data)
+            xml_parser.close()
+            root = None
             namespaces = {}
-            for _, (prefix, uri) in ElementTree.iterparse(self._file, events=("start-ns",)):
-                if prefix:
-                    namespaces.setdefault(prefix, uri)
-            namespaces.setdefault("pds", "http://pds.nasa.gov/pds4/pds/v1")
-            self._namespaces = namespaces
-        return self._namespaces
+            for event, item in xml_parser.read_events():
+                if event == "start-ns":
+                    prefix, uri = item
+                    if prefix:
+                        namespaces.setdefault(prefix, uri)
+                elif root is None:
+                    root = item
+            if root is None:
+                raise ValueError("no root element")
+        except Exception as e:
+            raise ValueError("{} is not a valid PDS4 label".format(source)) from e
+        namespaces.setdefault("pds", "http://pds.nasa.gov/pds4/pds/v1")
+        self._pds4_label = root
+        self._namespaces = namespaces
+
+    def _label_source(self):
+        """
+        How error messages name the label: its path, or a placeholder for a
+        label given as text.
+        """
+        return "The PDS4 label text" if self._label_is_text() else str(self._file)
 
     def _find_text(self, path):
         """
@@ -73,7 +115,7 @@ class Pds4Label():
         """
         element = self.label.find(path, namespaces=self.namespaces)
         if element is None or element.text is None:
-            raise ValueError("{} has no {}".format(self._file, path))
+            raise ValueError("{} has no {}".format(self._label_source(), path))
         return element.text.strip()
 
     @property
@@ -116,25 +158,39 @@ class Pds4Label():
         """
         return self._find_text(".//pds:Target_Identification/pds:name")
 
+    def _utc_time(self, path):
+        """
+        UTC time of a PDS4 ``ASCII_Date_Time_YMD_UTC`` element, as a
+        timezone-aware datetime.
+        """
+        text = self._find_text(path)
+        try:
+            return parser.isoparse(text)
+        except ValueError as e:
+            raise ValueError("{} has an invalid UTC time {!r} in {}".format(
+                self._label_source(), text, path)) from e
+
     @property
     def utc_start_time(self):
         """
         Returns
         -------
-        : str
-          Start time of the observation, UTC (Time_Coordinates/start_date_time)
+        : datetime.datetime
+          Start time of the observation, UTC (Time_Coordinates/start_date_time),
+          timezone-aware
         """
-        return self._find_text(".//pds:Time_Coordinates/pds:start_date_time")
+        return self._utc_time(".//pds:Time_Coordinates/pds:start_date_time")
 
     @property
     def utc_stop_time(self):
         """
         Returns
         -------
-        : str
-          Stop time of the observation, UTC (Time_Coordinates/stop_date_time)
+        : datetime.datetime
+          Stop time of the observation, UTC (Time_Coordinates/stop_date_time),
+          timezone-aware
         """
-        return self._find_text(".//pds:Time_Coordinates/pds:stop_date_time")
+        return self._utc_time(".//pds:Time_Coordinates/pds:stop_date_time")
 
     def _axis_elements(self, axis_name):
         return int(self._find_text(
@@ -181,7 +237,7 @@ class Pds4Label():
         """
         element = self.label.find(".//img:Exposure/img:exposure_duration", namespaces=self.namespaces)
         if element is None:
-            raise ValueError("{} has no img:exposure_duration".format(self._file))
+            raise ValueError("{} has no img:exposure_duration".format(self._label_source()))
         return self._seconds(element)
 
     @property
