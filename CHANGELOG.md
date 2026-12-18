@@ -36,6 +36,7 @@ release.
 ## [Unreleased]
 
 ### Added
+- The Chandrayaan-1 M3 driver for ISIS cubes now reads the sample summing from the ISIS `SpatialSumming` keyword (2 in global mode), emits the M3 optical distortion that ISIS models (from `INS{ikid}_PP`, `INS{ikid}_OD_K`, and `INS{ikid}_DECENTER`) as a new `chandrayaan1m3` distortion model, and subtracts 0.5 from the detector center sample to match the ISIS 0.5-based convention. On a global-mode image the CSM camera agrees with the ISIS camera to about 1e-5 pixel (median), down from about 100 to 300 pixels. [#773](https://github.com/DOI-USGS/ale/pull/773)
 - Adds radial coefficients OD_K (k0, k1) to Lunar Orbiter high-resolution camera. [#729](https://github.com/DOI-USGS/ale/issues/729)
 - The JunoCam driver now emits the radial optical distortion that ISIS models, as a new `junocam` distortion model, and accounts for the per-filter framelet offset in the detector center. The CSM camera now agrees with the ISIS camera to about 2e-4 pixel, down from about 280 pixels. [#768](https://github.com/DOI-USGS/ale/pull/768)
 
