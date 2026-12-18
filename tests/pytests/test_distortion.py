@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion, JunoCamDistortion
+from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion, JunoCamDistortion, Chandrayaan1M3Distortion
 
 def test_radial_distortion():
     radial_distortion = RadialDistortion()
@@ -32,6 +32,17 @@ def test_junocam_distortion():
     assert coeffs[0] == 0.0
     assert coeffs[1] == pytest.approx(-5.9624209455667325e-08 / 0.0074**2)
     assert coeffs[2] == pytest.approx(2.7381910042256151e-14 / 0.0074**4)
+
+def test_chandrayaan1_m3_distortion():
+    m3_distortion = Chandrayaan1M3Distortion()
+    m3_distortion.ikid = -86520
+    m3_distortion.naif_keywords = {'INS-86520_PP': [0.0, 0.0],
+                                   'INS-86520_OD_K': [0.000379921103637315, 0.000213226448051461,
+                                                      -4.01862878758592E-08],
+                                   'INS-86520_DECENTER': [0.004047, -0.000005]}
+    coeffs = m3_distortion.usgscsm_distortion_model['chandrayaan1m3']['coefficients']
+    assert coeffs == [0.0, 0.0, 0.000379921103637315, 0.000213226448051461,
+                      -4.01862878758592E-08, 0.004047, -0.000005]
 
 @pytest.fixture()
 def cahvor_camera_dict():
