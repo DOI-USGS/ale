@@ -3,9 +3,9 @@
 </p>
 
 # Abstraction Layer for Ephemerides (ALE)
-[![Build Status](https://travis-ci.org/USGS-Astrogeology/ale.svg?branch=master)](https://travis-ci.org/USGS-Astrogeology/ale)
-[![Coverage Status](https://coveralls.io/repos/github/USGS-Astrogeology/ale/badge.svg?branch=master)](https://coveralls.io/github/USGS-Astrogeology/ale?branch=master)
-[![Docs](https://readthedocs.org/projects/ale/badge/?version=latest)](https://ale.readthedocs.io/en/latest/?badge=latest)
+[![Build Status](https://github.com/DOI-USGS/ale/actions/workflows/ci_testing.yml/badge.svg)](https://github.com/DOI-USGS/ale/actions/workflows/ci_testing.yml)
+[![Coverage](https://img.shields.io/badge/coverage-N%2FA-lightgrey)](.github/workflows/ci_testing.yml#L56-L61)
+[![Docs](https://img.shields.io/badge/docs-latest-blue)](https://astrogeology.usgs.gov/docs/manuals/ale/)
 [![DOI](https://img.shields.io/badge/DOI-10.5066/P906D84L-blue)](https://www1.usgs.gov/csas/doi/#/form/doi:10.5066%2FP906D84L)
 
 

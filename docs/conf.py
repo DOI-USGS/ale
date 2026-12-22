@@ -14,6 +14,7 @@ import os
 # import sys
 import subprocess
 # sys.path.insert(0, os.path.abspath('../ale'))
+import ale
 
 
 # -- Project information -----------------------------------------------------
@@ -23,7 +24,7 @@ copyright = '2021, USGS-Astrogeology Science Center'
 author = 'USGS-Astrogeology Science Center'
 
 # The full version, including alpha/beta/rc tags
-release = 'ale.__version__'
+release = ale.__version__
 
 
 # -- General configuration ---------------------------------------------------
