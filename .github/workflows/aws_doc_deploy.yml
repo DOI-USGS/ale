@@ -33,7 +33,7 @@ jobs:
 
       - name: Build Docs
         run: |
-          pip install ale
+          pip install .
           mkdir build
           cd build
           cmake -DCMAKE_BUILD_TYPE=RELEASE -DCOVERAGE=OFF -DALE_BUILD_TESTS=OFF -DALE_BUILD_DOCS=ON ..
