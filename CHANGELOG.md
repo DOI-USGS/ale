@@ -41,6 +41,7 @@ release.
 
 ### Fixed
 - Use canonicalEulerAngles in Rotation math to fix deprecation warnings[#766](https://github.com/DOI-USGS/ale/pull/766)
+- `isd_generate` accepts a metakernel or a single kernel for `-k` again, instead of stopping with "Could not parse ... for pvl or json label". [#764](https://github.com/DOI-USGS/ale/issues/764)
 
 ## [2.0.0] - 2026-11-06
 
