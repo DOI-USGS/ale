@@ -191,8 +191,9 @@ def main():
     else:
         try:
             k = ale.kernel_access.generate_kernels_from_cube(args.kernel, expand=True)
-        except (KeyError, pvl.exceptions.LexerError):
-            k = [args.kernel, ]
+        except (KeyError, RuntimeError, pvl.exceptions.LexerError):
+            # Not a cube, so treat it as a kernel or metakernel. SpiceQL needs a str, not a Path.
+            k = [str(args.kernel), ]
 
     if args.semimajor is None:
         radii = None

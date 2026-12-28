@@ -12,6 +12,7 @@
 
 import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import call, patch
 
@@ -48,6 +49,17 @@ class TestMain(unittest.TestCase):
         isdg.main()
         self.assertEqual(m_file_to_isd.call_args.kwargs.get("reduction"), "linear")
         self.assertEqual(m_file_to_isd.call_args.kwargs.get("ephem_sample_rate"), 5)
+
+    @patch.dict(os.environ, {}, clear=True)
+    @patch("ale.isd_generate.file_to_isd")
+    def test_main_kernel_is_a_metakernel(self, m_file_to_isd):
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            metakernel = os.path.join(tmp_dir, "test.tm")
+            with open(metakernel, "w") as f:
+                f.write("KPL/MK\n\n\\begindata\n\nKERNELS_TO_LOAD = ( 'naif0012.tls' )\n\n\\begintext\n")
+            with patch.object(sys, "argv", ["isd_generate", "-k", metakernel, "dummy.cub"]):
+                isdg.main()
+        self.assertEqual(m_file_to_isd.call_args.kwargs.get("kernels"), [metakernel])
 
 
 class TestFile(unittest.TestCase):
