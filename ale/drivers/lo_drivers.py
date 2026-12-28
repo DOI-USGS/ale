@@ -6,12 +6,12 @@ import spiceypy as spice
 from ale.base.data_naif import NaifSpice
 from ale.base.label_isis import IsisLabel
 from ale.base.type_sensor import Framer
-from ale.base.type_distortion import LoDistortion, NoDistortion
+from ale.base.type_distortion import LoHighDistortion, LoMediumDistortion
 from ale.base.base import Driver
 from ale.base import WrongInstrumentException
 
 
-class LoHighCameraIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, LoDistortion, Driver):
+class LoHighCameraIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, LoHighDistortion, Driver):
 
     @property
     def instrument_id(self):
@@ -229,7 +229,7 @@ class LoHighCameraIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, LoDisto
         return self._naif_keywords
 
 
-class LoMediumCameraIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, NoDistortion, Driver):
+class LoMediumCameraIsisLabelNaifSpiceDriver(Framer, IsisLabel, NaifSpice, LoMediumDistortion, Driver):
 
     @property
     def lo_detector_map(self):

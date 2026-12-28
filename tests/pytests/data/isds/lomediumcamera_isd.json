@@ -259,12 +259,15 @@
     0.0
   ],
   "optical_distortion": {
-    "radial": {
+    "lunarorbitermedium": {
+      "center_sample": 5619.666,
+      "center_line": 4539.101,
       "coefficients": [
-        0.0,
-        0.0,
-        0.0
-      ]
+        23.3145,
+        0.9998,
+        -17.4798
+      ],
+      "reference_radius": 5000.0
     }
   },
   "starting_detector_line": 0,

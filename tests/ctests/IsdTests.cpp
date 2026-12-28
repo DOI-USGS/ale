@@ -152,6 +152,26 @@ TEST(Isd, LroLrocNACDistortion) {
   EXPECT_DOUBLE_EQ(coeffs[1], 2);
 }
 
+TEST(Isd, LunarOrbiterDistortion) {
+  nlohmann::json lo;
+  lo["optical_distortion"]["lunarorbiter"]["perspective_x"] = -3.0e-06;
+  lo["optical_distortion"]["lunarorbiter"]["perspective_y"] = 8.0e-07;
+  lo["optical_distortion"]["lunarorbiter"]["center_point_x"] = -1.11;
+  lo["optical_distortion"]["lunarorbiter"]["center_point_y"] = 0.30;
+  lo["optical_distortion"]["lunarorbiter"]["k0"] = 2.7963e-04;
+  lo["optical_distortion"]["lunarorbiter"]["k1"] = -2.869e-08;
+
+  std::vector<double> coeffs = ale::getDistortionCoeffs(lo);
+  EXPECT_EQ(ale::getDistortionModel(lo), ale::DistortionType::LUNARORBITER);
+  ASSERT_EQ(coeffs.size(), 6);
+  EXPECT_DOUBLE_EQ(coeffs[0], -3.0e-06);
+  EXPECT_DOUBLE_EQ(coeffs[1], 8.0e-07);
+  EXPECT_DOUBLE_EQ(coeffs[2], -1.11);
+  EXPECT_DOUBLE_EQ(coeffs[3], 0.30);
+  EXPECT_DOUBLE_EQ(coeffs[4], 2.7963e-04);
+  EXPECT_DOUBLE_EQ(coeffs[5], -2.869e-08);
+}
+
 TEST(Isd, UnrecognizedDistortion) {
   nlohmann::json j;
   j["optical_distortion"]["foo"]["x"] = {1};
@@ -731,6 +751,25 @@ TEST(Isd, BadDistortionLroLrocNac) {
   }
   catch(...) {
     FAIL() << "Expected an Excpetion with message: \"Could not parse the lrolrocnac distortion model coefficients.\"";
+  }
+}
+
+TEST(Isd, BadDistortionLunarOrbiter) {
+  // k0 and k1 (OD_K) are required; an ISD with only the old four values is rejected.
+  nlohmann::json bad_json;
+  bad_json["optical_distortion"]["lunarorbiter"]["perspective_x"] = -3.0e-06;
+  bad_json["optical_distortion"]["lunarorbiter"]["perspective_y"] = 8.0e-07;
+  bad_json["optical_distortion"]["lunarorbiter"]["center_point_x"] = -1.11;
+  bad_json["optical_distortion"]["lunarorbiter"]["center_point_y"] = 0.30;
+  try {
+    ale::getDistortionCoeffs(bad_json);
+    FAIL() << "Expected an exception to be thrown";
+  }
+  catch(std::exception &e) {
+    EXPECT_EQ(std::string(e.what()), "Could not parse the Lunar Orbiter distortion model coefficients.");
+  }
+  catch(...) {
+    FAIL() << "Expected an Excpetion with message: \"Could not parse the Lunar Orbiter distortion model coefficients.\"";
   }
 }
 

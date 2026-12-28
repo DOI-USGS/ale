@@ -261,16 +261,16 @@ class ChandrayaanMrffrDistortion():
             }
         }
     
-class LoDistortion():
+class LoHighDistortion():
     @property
     def usgscsm_distortion_model(self):
         """
-        Returns the specification for Lo distortion in usgscsm.
+        Returns the specification for Lo high distortion in usgscsm.
 
         Returns
         -------
         : dict
-          Dictionary containing the usgscsm specification for Lo distortion.
+          Dictionary containing the usgscsm specification for Lo high distortion.
         """
         # From ISIS LoHighDistortionMap::SetDistortion()
         # Get the perspective correction factors for x and y and the distortion
@@ -301,6 +301,32 @@ class LoDistortion():
             }
         }
     
+class LoMediumDistortion():
+    @property
+    def usgscsm_distortion_model(self):
+        """
+        Returns the specification for Lo medium distortion in usgscsm.
+
+        Returns
+        -------
+        : dict
+          Dictionary containing the usgscsm specification for Lo medium distortion.
+        """
+        od_k = self.naif_keywords['INS{}_OD_K'.format(self.ikid)]
+        symmetry = self.naif_keywords['INS{}_POINT_OF_SYMMETRY'.format(self.ikid)]
+
+        center_sample = float(self.detector_center_sample) - float(symmetry[0])
+        center_line = float(self.detector_center_line) + float(symmetry[1])
+        return {
+            "lunarorbitermedium": {
+                "center_sample": center_sample,
+                "center_line": center_line,
+                "coefficients": [float(k) for k in od_k[:3]],
+                "reference_radius": 5000.0
+            }
+        }
+
+
 class ThemisIrDistortion():
     @property
     def usgscsm_distortion_model(self):
