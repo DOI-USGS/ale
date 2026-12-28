@@ -6,7 +6,7 @@ from ale.base import Driver, WrongInstrumentException
 from ale.base.data_naif import NaifSpice
 from ale.base.label_isis import IsisLabel
 from ale.base.label_pds3 import Pds3Label
-from ale.base.type_distortion import NoDistortion, ChandrayaanMrffrDistortion
+from ale.base.type_distortion import NoDistortion, ChandrayaanMrffrDistortion, Chandrayaan1M3Distortion
 from ale.base.type_sensor import LineScanner, Radar
 from ale.rotation import ConstantRotation
 from ale.transformation import FrameChain
@@ -203,7 +203,7 @@ class Chandrayaan1M3Pds3NaifSpiceDriver(LineScanner, Pds3Label, NaifSpice, NoDis
         """
         return 1
 
-class Chandrayaan1M3IsisLabelNaifSpiceDriver(LineScanner, IsisLabel, NaifSpice, NoDistortion, Driver):
+class Chandrayaan1M3IsisLabelNaifSpiceDriver(LineScanner, IsisLabel, NaifSpice, Chandrayaan1M3Distortion, Driver):
     
     @property
     def instrument_id(self):
@@ -223,6 +223,45 @@ class Chandrayaan1M3IsisLabelNaifSpiceDriver(LineScanner, IsisLabel, NaifSpice, 
             raise WrongInstrumentException(f"Unknown instrument id: {key}.")
         return inst_id_lookup[key] 
     
+    @property
+    def sample_summing(self):
+        """
+        The number of detector samples summed into each image sample. ISIS
+        records this as SpatialSumming in the instrument group (2 in global
+        mode, 1 in target mode), and applies it only across the track.
+
+        Returns
+        -------
+        : int
+          Sample summing
+        """
+        return int(self.label['IsisCube']['Instrument'].get('SpatialSumming', 1))
+
+    @property
+    def detector_center_sample(self):
+        """
+        The detector center sample, shifted by 0.5 from the ISIS boresight
+        sample to match the ISIS 0.5-based detector-coordinate convention.
+
+        Returns
+        -------
+        : float
+          Detector center sample
+        """
+        return super().detector_center_sample - 0.5
+
+    @property
+    def line_summing(self):
+        """
+        Lines are not summed. The line rate already accounts for the mode.
+
+        Returns
+        -------
+        : int
+          Line summing
+        """
+        return 1
+
     @property
     def sensor_model_version(self):
         """

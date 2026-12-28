@@ -119,6 +119,35 @@ class JunoCamDistortion():
         return {"junocam": {"coefficients": [k0, k1 / pp**2, k2 / pp**4]}}
 
 
+class Chandrayaan1M3Distortion():
+    """
+    Mix-in for the Chandrayaan-1 Moon Mineralogy Mapper (M3) optical distortion,
+    the same model ISIS uses in Chandrayaan1M3DistortionMap. The
+    distorted-to-undistorted map, with x and y the distorted focal-plane
+    coordinates relative to the principal point (xp, yp), is
+        rr = x^2 + y^2,  dr = k1 + k2*rr + k3*rr^2
+        ux = dx + x*dr + p1*(rr + 2*x^2) + 2*p2*x*y
+        uy = dy + y*dr + 2*p1*x*y + p2*(rr + 2*y^2)
+    ISIS reads INS<ikid>_PP, INS<ikid>_OD_K, and INS<ikid>_DECENTER.
+    """
+
+    @property
+    def usgscsm_distortion_model(self):
+        """
+        Returns
+        -------
+        : dict
+          Dictionary with the seven M3 distortion coefficients
+          [xp, yp, k1, k2, k3, p1, p2], in focal-plane units (mm), which the
+          USGSCSM CHANDRAYAAN1M3 distortion type applies directly.
+        """
+        pp = self.naif_keywords['INS{}_PP'.format(self.ikid)]
+        od_k = self.naif_keywords['INS{}_OD_K'.format(self.ikid)]
+        decenter = self.naif_keywords['INS{}_DECENTER'.format(self.ikid)]
+        coeffs = [*pp, *od_k, *decenter]
+        return {"chandrayaan1m3": {"coefficients": [float(c) for c in coeffs]}}
+
+
 class KaguyaSeleneDistortion():
     """
     Mix-in for sensors on the Kaguya/Selene mission. 

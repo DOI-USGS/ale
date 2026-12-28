@@ -16,7 +16,8 @@ namespace ale {
     RADTAN,
     KPLOSHADOWCAM,
     CASSIS,
-    JUNOCAM
+    JUNOCAM,
+    CHANDRAYAAN1M3
   };
 }
 

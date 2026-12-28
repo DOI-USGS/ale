@@ -373,6 +373,8 @@ DistortionType getDistortionModel(json isd) {
     return DistortionType::CASSIS;
   } else if (distortion.compare("junocam") == 0) {
     return DistortionType::JUNOCAM;
+  } else if (distortion.compare("chandrayaan1m3") == 0) {
+    return DistortionType::CHANDRAYAAN1M3;
   }
 
   throw std::runtime_error("Unsupported distortion model: " + distortion);
@@ -594,6 +596,18 @@ std::vector<double> getDistortionCoeffs(json isd) {
       } catch (...) {
         throw std::runtime_error(
             "Could not parse the junocam distortion model coefficients.");
+      }
+    } break;
+    case DistortionType::CHANDRAYAAN1M3: {
+      try {
+        coefficients = isd.at("optical_distortion")
+                          .at("chandrayaan1m3")
+                          .at("coefficients")
+                          .get<std::vector<double>>();
+        return coefficients;
+      } catch (...) {
+        throw std::runtime_error(
+            "Could not parse the chandrayaan1m3 distortion model coefficients.");
       }
     } break;
   }
