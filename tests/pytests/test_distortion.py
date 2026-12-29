@@ -3,7 +3,8 @@ from unittest.mock import MagicMock
 
 import numpy as np
 
-from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion, JunoCamDistortion, Chandrayaan1M3Distortion
+from ale.base.type_distortion import CahvorDistortion, RadialDistortion, KaguyaSeleneDistortion, JunoCamDistortion, Chandrayaan1M3Distortion, LoHighDistortion, LoMediumDistortion
+
 
 def test_radial_distortion():
     radial_distortion = RadialDistortion()
@@ -33,6 +34,7 @@ def test_junocam_distortion():
     assert coeffs[1] == pytest.approx(-5.9624209455667325e-08 / 0.0074**2)
     assert coeffs[2] == pytest.approx(2.7381910042256151e-14 / 0.0074**4)
 
+
 def test_chandrayaan1_m3_distortion():
     m3_distortion = Chandrayaan1M3Distortion()
     m3_distortion.ikid = -86520
@@ -43,6 +45,43 @@ def test_chandrayaan1_m3_distortion():
     coeffs = m3_distortion.usgscsm_distortion_model['chandrayaan1m3']['coefficients']
     assert coeffs == [0.0, 0.0, 0.000379921103637315, 0.000213226448051461,
                       -4.01862878758592E-08, 0.004047, -0.000005]
+
+def test_lohigh_distortion():
+    # LO3 high resolution camera values, matching the usgscsm LUNARORBITER tests
+    lo_distortion = LoHighDistortion()
+    lo_distortion.ikid = -533001
+    lo_distortion.naif_keywords = {'INS-533001_PERSPECTIVE_FACTORS': [-3.0e-06, 8.0e-07],
+                                   'INS-533001_POINT_OF_SYMMETRY': [-1.11, 0.30],
+                                   'INS-533001_OD_K': [2.7963e-04, -2.869e-08, 0.0]}
+    model = lo_distortion.usgscsm_distortion_model['lunarorbiter']
+    assert model == {'perspective_x': -3.0e-06,
+                     'perspective_y': 8.0e-07,
+                     'center_point_x': -1.11,
+                     'center_point_y': 0.30,
+                     'k0': 2.7963e-04,
+                     'k1': -2.869e-08}
+
+def test_lomedium_distortion():
+    lo_distortion = LoMediumDistortion()
+    lo_distortion.ikid = -533002
+    lo_distortion.detector_center_sample = 5624.274
+    lo_distortion.detector_center_line = 4543.709
+    lo_distortion.naif_keywords = {'INS-533002_POINT_OF_SYMMETRY': [4.608, -4.608],
+                                   'INS-533002_OD_K': [23.3145, 0.9998, -17.4798]}
+    model = lo_distortion.usgscsm_distortion_model['lunarorbitermedium']
+   
+    assert model['center_line'] == pytest.approx(4543.709 - 4.608)
+    assert model['coefficients'] == [23.3145, 0.9998, -17.4798]
+    assert model['reference_radius'] == 5000.0
+
+def test_lomedium_distortion_missing_keyword():
+    lo_distortion = LoMediumDistortion()
+    lo_distortion.ikid = -533002
+    lo_distortion.detector_center_sample = 5624.274
+    lo_distortion.detector_center_line = 4543.709
+    lo_distortion.naif_keywords = {'INS-533002_POINT_OF_SYMMETRY': [4.608, -4.608]}
+    with pytest.raises(KeyError):
+        lo_distortion.usgscsm_distortion_model
 
 @pytest.fixture()
 def cahvor_camera_dict():
